@@ -1,39 +1,8 @@
+use std::collections::HashMap;
 advent_of_code::solution!(3);
 
-pub fn part_one(input: &str) -> Option<u64> {
-    None
-}
-
-pub fn part_two(input: &str) -> Option<u64> {
-    None
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_part_one() {
-        let result = part_one(&advent_of_code::template::read_file("examples", DAY));
-        assert_eq!(result, None);
-    }
-
-    #[test]
-    fn test_part_two() {
-        let result = part_two(&advent_of_code::template::read_file("examples", DAY));
-        assert_eq!(result, None);
-    }
-}
-use std::collections::HashMap;
-use std::fs;
-
-const INPUT_FILE: &str =
-    "/Users/janikruggle/Documents/rust-projects/aoc2026/aoc3/exampleinput2.txt";
-
-fn main() {
-    let contents = fs::read_to_string(INPUT_FILE);
-    let matrix: Vec<Vec<u8>> = contents
-        .unwrap()
+fn build_matrix(input: &str) -> Vec<Vec<u8>> {
+    let matrix: Vec<Vec<u8>> = input
         .lines()
         .map(|line| {
             line.chars()
@@ -45,33 +14,128 @@ fn main() {
                 .collect()
         })
         .collect();
-    println!("{:?}", matrix);
+    matrix
+}
 
-    let positions: HashMap<usize, Vec<usize>> =
-        matrix
-            .iter()
-            .enumerate()
-            .fold(HashMap::new(), |mut acc, (row, cols)| {
-                for (col, val) in cols.iter().enumerate() {
-                    if *val == 1 {
-                        acc.entry(row).or_default().push(col);
-                    }
+fn count_squares(matrix: Vec<Vec<u8>>) -> u64 {
+    let rows = matrix.len();
+    let cols = matrix[0].len();
+
+    let mut count = 0;
+
+    for i in 0..rows {
+        for j in 0..cols {
+            if matrix[i][j] != 1 {
+                continue;
+            }
+
+            for size in 2..=rows.min(cols) {
+                let bottom = i + size - 1;
+                let right = j + size - 1;
+
+                if bottom >= rows || right >= cols {
+                    break;
                 }
-                acc
-            });
 
-    for (row, columns) in &positions {
-        println!("Row: {row}, Columns: {:?}", columns);
-        for i in 0..columns.len() {
-            for j in (i + 1)..columns.len() {
-                println!("{i} {j}");
+                if matrix[i][right] == 1 && matrix[bottom][j] == 1 && matrix[bottom][right] == 1 {
+                    count += 1;
+                }
             }
         }
     }
 
-    /*
-    find top left find top right
-    calculate abs_diff
-    search for bottom left and right
-    */
+    count
+}
+pub fn part_one(input: &str) -> Option<u64> {
+    let matrix = build_matrix(input);
+    let max_square = count_squares(matrix);
+    Some(max_square)
+}
+
+pub fn part_two(input: &str) -> Option<u64> {
+    None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_part_one_one() {
+        let result = part_one(&advent_of_code::template::read_file_part(
+            "examples", DAY, 1,
+        ));
+        assert_eq!(result, Some(1));
+    }
+    #[test]
+    fn test_part_one_two() {
+        let result = part_one(&advent_of_code::template::read_file_part(
+            "examples", DAY, 2,
+        ));
+        assert_eq!(result, Some(1));
+    }
+    #[test]
+    fn test_part_one_three() {
+        let result = part_one(&advent_of_code::template::read_file_part(
+            "examples", DAY, 3,
+        ));
+        assert_eq!(result, Some(1));
+    }
+    #[test]
+    fn test_part_one_four() {
+        let result = part_one(&advent_of_code::template::read_file_part(
+            "examples", DAY, 4,
+        ));
+        assert_eq!(result, Some(1));
+    }
+    #[test]
+    fn test_part_one_five() {
+        let result = part_one(&advent_of_code::template::read_file_part(
+            "examples", DAY, 5,
+        ));
+        assert_eq!(result, Some(2));
+    }
+    #[test]
+    fn test_part_one_six() {
+        let result = part_one(&advent_of_code::template::read_file_part(
+            "examples", DAY, 6,
+        ));
+        assert_eq!(result, Some(2));
+    }
+    #[test]
+    fn test_part_one_seven() {
+        let result = part_one(&advent_of_code::template::read_file_part(
+            "examples", DAY, 7,
+        ));
+        assert_eq!(result, Some(2));
+    }
+    #[test]
+    fn test_part_one_eight() {
+        let result = part_one(&advent_of_code::template::read_file_part(
+            "examples", DAY, 8,
+        ));
+        assert_eq!(result, Some(2));
+    }
+    #[test]
+    fn test_part_one_nine() {
+        let result = part_one(&advent_of_code::template::read_file_part(
+            "examples", DAY, 9,
+        ));
+        assert_eq!(result, Some(5));
+    }
+    #[test]
+    fn test_part_one_ten() {
+        let result = part_one(&advent_of_code::template::read_file_part(
+            "examples", DAY, 10,
+        ));
+        assert_eq!(result, Some(30));
+    }
+
+    #[test]
+    fn test_part_two() {
+        let result = part_two(&advent_of_code::template::read_file_part(
+            "examples", DAY, 2,
+        ));
+        assert_eq!(result, None);
+    }
 }
